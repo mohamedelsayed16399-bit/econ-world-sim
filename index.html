@@ -154,7 +154,9 @@ tr.row:hover,tr.row.sel{background:#182442}
   .card{padding:10px}
 }
 </style>
-</head>
+<style>/* simfix-2026-12-06 tap targets: min touch size 44x40px (simulation #5) */
+button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]{min-height:44px;min-width:40px}
+</style></head>
 <body>
 <div id="topbar">
   <div class="stat"><b id="hNet">—</b><span>صافي الثروة · <em id="hLevel" style="font-style:normal"></em></span></div>
