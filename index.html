@@ -156,6 +156,11 @@ tr.row:hover,tr.row.sel{background:#182442}
 </style>
 <style>/* simfix-2026-12-06 tap targets: min touch size 44x40px (simulation #5) */
 button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]{min-height:44px;min-width:40px}
+</style>
+<style>/* simfix2: full 44px tap targets (was 44x40; now also inputs/selects) */
+button,[role="button"],input,select,textarea{min-height:44px;min-width:44px}
+input[type="range"],input[type="checkbox"],input[type="radio"]{min-height:0;min-width:0}
+.tradeRow>button{min-height:44px}
 </style></head>
 <body>
 <div id="topbar">
