@@ -27,13 +27,14 @@ function renderBackup(){
     else toast('💾 الحفظ في الصندوق تحت — انسخه يدويًا');
   };
   $('btnImp').onclick=()=>{
+    const prev=S;
     try{
-      const o=JSON.parse($('impTxt').value);
-      if(!o||!o.assets||o.cash==null)throw 0;
+      const o=(typeof saneState==='function')?saneState(JSON.parse($('impTxt').value)):JSON.parse($('impTxt').value);
+      if(!o)throw 0;
       try{localStorage.setItem('econBackup1',JSON.stringify(S));}catch(e){}
       S=o;migrate();save();renderAll();
       toast('📥 تم استيراد الحفظ بنجاح');
-    }catch(e){toast('❌ نص حفظ غير صالح');}
+    }catch(e){S=prev;try{migrate();renderAll();}catch(_e){}toast('❌ نص حفظ غير صالح');}
   };
 }
 function econEvents(){

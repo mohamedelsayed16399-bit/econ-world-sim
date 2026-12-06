@@ -121,11 +121,61 @@ function freshState(){
   pushNews(st,'افتتاح السوق العالمية للمحاكاة — حظ موفق أيها المستثمر!',0,false);
   return st;
 }
+function _isObj(x){return x!==null&&typeof x==='object'&&!Array.isArray(x);}
+function _num(v,d){return (typeof v==='number'&&isFinite(v))?v:d;}
+function _arr(v,d){return Array.isArray(v)?v:d;}
+function _obj(v,d){return _isObj(v)?v:d;}
+function saneState(x){
+  if(!_isObj(x))return null;
+  if(!_isObj(x.assets))return null;
+  if(typeof x.cash!=='number'||!isFinite(x.cash))return null;
+  return x;
+}
+function saneAsset(a,def){
+  if(!_isObj(a))return def;
+  a.kind=typeof a.kind==='string'?a.kind:def.kind;
+  a.name=typeof a.name==='string'&&a.name?a.name:def.name;
+  if(def.sector!==undefined&&typeof a.sector!=='string')a.sector=def.sector;
+  a.price=_num(a.price,def.price);if(!(a.price>0))a.price=def.price;
+  a.base=_num(a.base,def.base);if(!(a.base>0))a.base=def.base;
+  a.vol=_num(a.vol,def.vol);if(!(a.vol>0))a.vol=def.vol;
+  a.sent=_num(a.sent,0);a.trend=_num(a.trend,0);
+  a.hist=Array.isArray(a.hist)?a.hist.filter(v=>typeof v==='number'&&isFinite(v)&&v>0):[];
+  if(!a.hist.length)a.hist=[a.price];
+  a.held=_num(a.held,0);a.avg=_num(a.avg,0);a.short=_num(a.short,0);a.shortAvg=_num(a.shortAvg,0);
+  if(def.div!==undefined)a.div=_num(a.div,def.div);
+  return a;
+}
 function migrate(){
-  
+  if(!_isObj(S)){S=freshState();return;}
+  if(!_isObj(S.assets))S.assets={};
+  S.day=_num(S.day,1);S.hour=_num(S.hour,8);S.cash=_num(S.cash,100000);S.dep=_num(S.dep,0);S.loan=_num(S.loan,0);
+  S.rate=_num(S.rate,0.04);S.infl=_num(S.infl,0.03);S.mood=_num(S.mood,0.15);
+  S.news=_arr(S.news,[]);S.tx=_arr(S.tx,[]);S.nwHist=_arr(S.nwHist,[100000]);S.moodHist=_arr(S.moodHist,[S.mood||0]);
+  S.orders=_arr(S.orders,[]);S.alerts=_arr(S.alerts,[]);S.contests=_arr(S.contests,[]);S.bonds=_arr(S.bonds,[]);
+  S.quests=_arr(S.quests,[]);S.notifs=_arr(S.notifs,[]);S.options=_arr(S.options,[]);S.hof=_arr(S.hof,[]);
+  S.empire=_arr(S.empire,[]);S.vc=_arr(S.vc,[]);
+  S.miles=_obj(S.miles,{});S.achv=_obj(S.achv,{});S.sectorHist=_obj(S.sectorHist,{});S.bubbles=_obj(S.bubbles,{});
+  S.cityStatus=_obj(S.cityStatus,{});S.props=_obj(S.props,{});S.propPrice=_obj(S.propPrice,{'شقة وسط البلد':60000,'محل تجاري':120000,'فيلا':200000,'برج مكاتب':500000});
+  S.fundP=_arr(S.fundP,[100,100,100]);S.fundHist=_arr(S.fundHist,[[100],[100],[100]]);S.fundH=_arr(S.fundH,[0,0,0]);S.fundAvg=_arr(S.fundAvg,[0,0,0]);
+  S.acq=_obj(S.acq,{list:[],next:5});S.acq.list=_arr(S.acq.list,[]);S.acq.next=_num(S.acq.next,5);
+  S.macro=_obj(S.macro,{phase:0,days:8});S.macro.phase=_num(S.macro.phase,0);if(S.macro.phase<0||S.macro.phase>=MACRO.length)S.macro.phase=0;S.macro.days=_num(S.macro.days,8);
+  S.stats=_obj(S.stats,{trades:0,divTotal:0,tipsBought:0,bestTrade:0});
+  S.lotto=_obj(S.lotto,{pool:20000,tickets:0});S.mining=_obj(S.mining,{rigs:0,upg:0,total:0});
+  S.ins=_obj(S.ins,{until:0,paid:0});S.quiz=_obj(S.quiz,{day:0,streak:0,won:0});S.hf=_obj(S.hf,{on:false,capital:0,hwm:0,fees:0,streak:0});
+  S.tax=_obj(S.tax,{due:0,late:0,hidden:0,next:10,audits:0,filed:0,paid:0,sched:0,hide:false});
+  S.bizins=_obj(S.bizins,{p:{},paid:0,claims:0,trust:50,log:[],premPaid:0});S.bizins.p=_obj(S.bizins.p,{});S.bizins.log=_arr(S.bizins.log,[]);
+  S.rIPO=_obj(S.rIPO,{offers:[],next:6,listed:[],acquired:[]});S.rIPO.offers=_arr(S.rIPO.offers,[]);S.rIPO.listed=_arr(S.rIPO.listed,[]);S.rIPO.acquired=_arr(S.rIPO.acquired,[]);
+  S.cris=_obj(S.cris,{act:null,next:12,hist:[],handled:0});S.cris.hist=_arr(S.cris.hist,[]);
+  S.tech=_obj(S.tech,{lab:0,pts:0,got:{},earned:0,fees:0});S.tech.got=_obj(S.tech.got,{});
+  S.war=_obj(S.war,{active:null,next:(S.day||1)+4,shield:0,shieldDays:0,wins:0,losses:0,log:[],blocked:0});S.war.log=_arr(S.war.log,[]);
+  S.allies=_obj(S.allies,{list:[],pact:null,heat:0,fines:0,log:[]});S.allies.list=_arr(S.allies.list,[]);S.allies.log=_arr(S.allies.log,[]);
+  if(S.company!==null&&!_isObj(S.company))S.company=null;
+  if(S.npcs!==undefined)S.npcs=_arr(S.npcs,[]);
   const defs=freshState().assets;
-  for(const k in defs){if(!S.assets[k])S.assets[k]=defs[k];}
-  for(const k in S.assets){const a=S.assets[k];if(a.short==null)a.short=0;if(a.shortAvg==null)a.shortAvg=0;}
+  for(const k in defs){if(!_isObj(S.assets[k]))S.assets[k]=defs[k];}
+  for(const k in S.assets){const d=defs[k];if(d)S.assets[k]=saneAsset(S.assets[k],d);else if(!_isObj(S.assets[k]))delete S.assets[k];else{S.assets[k].hist=_arr(S.assets[k].hist,[S.assets[k].price||100]);}}
+  SECTORS.forEach(s=>{if(!Array.isArray(S.sectorHist[s]))S.sectorHist[s]=[100];});
   if(!S.nextNews&&S.nextNews!==null)S.nextNews=null;
   if(!S.achv)S.achv={};if(!S.sectorHist){S.sectorHist={};SECTORS.forEach(s=>S.sectorHist[s]=[100]);}
   SECTORS.forEach(s=>{if(!S.sectorHist[s])S.sectorHist[s]=[100];});
@@ -139,34 +189,36 @@ function migrate(){
   if(!S.rIPO)S.rIPO={offers:[],next:6,listed:[],acquired:[]};
   if(!S.cris)S.cris={act:null,next:12,hist:[],handled:0};
   if(!S.tech)S.tech={lab:0,pts:0,got:{},earned:0,fees:0};
-  if(!S.angel)S.angel={got:{},paid:0,gained:0,bought:0};
-  if(!S.board)S.board={yes:0,no:0,last:-99,log:[]};
-  if(!S.wr)S.wr={day:S.day,nw:0,mkt:0,cards:[]};
-  if(!S.cmd)S.cmd={px:{},pos:[],pnl:0,liq:0};
-  if(!S.lgd)S.lgd={ai:null,peak:0,best:0,days:0};
-  if(!S.rmr)S.rmr={list:[],ver:0,right:0,lost:0,fees:0,next:2};
+  S.angel=_obj(S.angel,{got:{},paid:0,gained:0,bought:0});S.angel.got=_obj(S.angel.got,{});
+  S.board=_obj(S.board,{yes:0,no:0,last:-99,log:[]});S.board.log=_arr(S.board.log,[]);
+  S.wr=_obj(S.wr,{day:S.day,nw:0,mkt:0,cards:[]});S.wr.cards=_arr(S.wr.cards,[]);
+  S.cmd=_obj(S.cmd,{px:{},pos:[],pnl:0,liq:0});S.cmd.px=_obj(S.cmd.px,{});S.cmd.pos=_arr(S.cmd.pos,[]);
+  S.lgd=_obj(S.lgd,{ai:null,peak:0,best:0,days:0});
+  S.rmr=_obj(S.rmr,{list:[],ver:0,right:0,lost:0,fees:0,next:2});S.rmr.list=_arr(S.rmr.list,[]);
   if(!S.contests)S.contests=[];
   if(S.pubAuc===undefined)S.pubAuc=null;
   if(S.nextAuc==null)S.nextAuc=0;
   if(!S.macro)S.macro={phase:0,days:8};
   if(S.company){
+    S.company.cash=_num(S.company.cash,0);S.company.price=_num(S.company.price,40);S.company.rd=_num(S.company.rd,200);S.company.marketing=_num(S.company.marketing,300);S.company.workers=_num(S.company.workers,20);S.company.quality=_num(S.company.quality,10);S.company.lastYearProfit=_num(S.company.lastYearProfit,0);
+    S.company.track=_arr(S.company.track,[]);S.company.up=_obj(S.company.up,{line:0,auto:0,brand:0});
     if(S.company.morale==null)S.company.morale=60;
     if(S.company.wage==null)S.company.wage=1;
-    if(!S.company.staff)S.company.staff={eng:0,sales:0,mkt:0};
+    S.company.staff=_obj(S.company.staff,{eng:0,sales:0,mkt:0});
     STAFF.forEach(x=>{if(S.company.staff[x.k]==null)S.company.staff[x.k]=0;});
-    if(!S.company.hist)S.company.hist=[];
+    S.company.hist=_arr(S.company.hist,[]);
     if(S.company.brand==null)S.company.brand=10;
     if(S.company.campaign===undefined)S.company.campaign=null;
     if(S.company.rep==null)S.company.rep=50;
     if(S.company.crisis===undefined)S.company.crisis=null;
-    if(!S.company.inv)S.company.inv=invDef();
-    if(!S.company.ipo)S.company.ipo={listed:false};
-    if(!S.company.sup)S.company.sup={active:null,offers:[],history:[],deals:0};
-    if(!S.company.team)S.company.team={xp:{eng:0,sales:0,mkt:0},lastBonus:-99,bonuses:0,trains:0};
+    S.company.inv=_obj(S.company.inv,invDef());
+    S.company.ipo=_obj(S.company.ipo,{listed:false});
+    S.company.sup=_obj(S.company.sup,{active:null,offers:[],history:[],deals:0});S.company.sup.offers=_arr(S.company.sup.offers,[]);S.company.sup.history=_arr(S.company.sup.history,[]);
+    S.company.team=_obj(S.company.team,{xp:{eng:0,sales:0,mkt:0},lastBonus:-99,bonuses:0,trains:0});S.company.team.xp=_obj(S.company.team.xp,{eng:0,sales:0,mkt:0});
     if(S.company.aucIncome==null)S.company.aucIncome=0;
     if(S.company.aucValue==null)S.company.aucValue=0;
-    if(!S.company.subs)S.company.subs={active:false,plan:null,members:0,price:0,mrr:0,churn:0,total:0,launchDay:0};
-    if(!S.company.care)S.company.care={agents:0,csat:70,tickets:0,resolved:0,backlog:0,trained:0};
+    S.company.subs=_obj(S.company.subs,{active:false,plan:null,members:0,price:0,mrr:0,churn:0,total:0,launchDay:0});
+    S.company.care=_obj(S.company.care,{agents:0,csat:70,tickets:0,resolved:0,backlog:0,trained:0});
   }
   if(!S.stats)S.stats={trades:0,divTotal:0,tipsBought:0,bestTrade:0};
   if(S.stats.worstTrade==null)S.stats.worstTrade=0;
@@ -216,13 +268,31 @@ function migrate(){
   if(!S.allies)S.allies={list:[],pact:null,heat:0,fines:0,log:[]};
   if(!S.allies.list)S.allies.list=[];if(S.allies.pact===undefined)S.allies.pact=null;
   if(S.allies.heat==null)S.allies.heat=0;if(S.allies.fines==null)S.allies.fines=0;if(!S.allies.log)S.allies.log=[];
+  S.coveredProfit=_num(S.coveredProfit,0);S.divCount=_num(S.divCount,0);S.tips=_num(S.tips,0);S.tipUsed=_num(S.tipUsed,0);
+  S.repQ=_num(S.repQ,0);S.offers=_num(S.offers,0);S.questDay=_num(S.questDay,0);S.bankruptcies=_num(S.bankruptcies,0);
+  S.rentTotal=_num(S.rentTotal,0);S.splits=_num(S.splits,0);S.prestige=_num(S.prestige,0);S.followers=_num(S.followers,0);
+  S.duelWins=_num(S.duelWins,0);S.vcNext=_num(S.vcNext,3);S.vcWins=_num(S.vcWins,0);S.vcLost=_num(S.vcLost,0);
+  S.recPeak=_num(S.recPeak,100000);S.recBestDay=_num(S.recBestDay,0);S.confDay=_num(S.confDay,-20);S.tut=_num(S.tut,0);
+  S.propBase=_obj(S.propBase,Object.assign({},S.propPrice));
+  S.stats.trades=_num(S.stats.trades,0);S.stats.divTotal=_num(S.stats.divTotal,0);S.stats.tipsBought=_num(S.stats.tipsBought,0);S.stats.bestTrade=_num(S.stats.bestTrade,0);S.stats.worstTrade=_num(S.stats.worstTrade,0);
+  S.lotto.pool=_num(S.lotto.pool,20000);S.lotto.tickets=_num(S.lotto.tickets,0);
+  S.mining.rigs=_num(S.mining.rigs,0);S.mining.upg=_num(S.mining.upg,0);S.mining.total=_num(S.mining.total,0);
+  S.ins.until=_num(S.ins.until,0);S.ins.paid=_num(S.ins.paid,0);
+  S.quiz.day=_num(S.quiz.day,0);S.quiz.streak=_num(S.quiz.streak,0);S.quiz.won=_num(S.quiz.won,0);
+  ['gEvent','challenge','auction','duel','weekly','subsidiary','goal','rival','corp','marginPos','vcDeal','nextNews','pubAuc','merger','fr','bid','audit','cbonds','tenders','lobby','qa','smug'].forEach(k=>{if(S[k]!==null&&S[k]!==undefined&&!_isObj(S[k]))S[k]=null;});
+  if(typeof S.theme!=='string')S.theme='dark';
+  S.fundP=S.fundP.map(v=>_num(v,100));while(S.fundP.length<3)S.fundP.push(100);
+  S.fundH=S.fundH.map(v=>_num(v,0));while(S.fundH.length<3)S.fundH.push(0);
+  S.fundAvg=S.fundAvg.map(v=>_num(v,0));while(S.fundAvg.length<3)S.fundAvg.push(0);
+  S.fundHist=S.fundHist.map(v=>Array.isArray(v)?v.filter(n=>typeof n==='number'&&isFinite(n)):[100]);while(S.fundHist.length<3)S.fundHist.push([100]);
 }
 function pushNews(st,text,impact,hot,good){
+  if(!st||!Array.isArray(st.news))return;
   st.news.unshift({d:st.day,h:st.hour,text,hot:!!hot,good:!!good});
   if(st.news.length>60)st.news.pop();
 }
 function save(){if(window.__testmode)return;try{localStorage.setItem('econLive1',JSON.stringify(S));}catch(e){}}
-function load(){try{const s=localStorage.getItem('econLive1');if(s){S=JSON.parse(s);return true;}}catch(e){}return false;}
+function load(){try{const s=localStorage.getItem('econLive1');if(s){const o=saneState(JSON.parse(s));if(o){S=o;return true;}}}catch(e){}return false;}
 
 function companyValue(){
   const c=S.company;if(!c)return 0;
@@ -1025,7 +1095,7 @@ function finishWeekly(){
   const scnT=S.weekly.scn!=null?SCEN[S.weekly.scn].n:'🏁 تحدي الأسبوع';
   S.weekly=null;
   RNG=Math.random.bind(Math);
-  let backup=null;try{const b=localStorage.getItem('econBackup1');if(b)backup=JSON.parse(b);}catch(e){}
+  let backup=null;try{const b=localStorage.getItem('econBackup1');if(b)backup=saneState(JSON.parse(b));}catch(e){}
   showModal('<h2>'+scnT+' — انتهى!</h2><p style="line-height:1.9">نتيجتك: <b>'+fmtD(score)+'</b> من 100 ألف في 10 أيام.<br>كود التحدي: <b style="color:var(--gold)">'+code+'</b><br>شارك الكود مع أصحابك وقارنوا — نفس السوق، مين أحسن مستثمر؟</p><div class="tradeRow"><button id="btnWeeklyBack">ارجع للعبتي المحفوظة</button></div>');
   $('btnWeeklyBack').onclick=()=>{
     if(backup){S=backup;migrate();}
