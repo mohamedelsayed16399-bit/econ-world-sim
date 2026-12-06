@@ -732,6 +732,7 @@ function hideModal(){$('modalBg').classList.remove('on');}
 $('modalBg').onclick=e=>{if(e.target.id==='modalBg')hideModal();};
 
 $('btnShare').onclick=shareResult;
+{const _bs2=$('btnShare2');if(_bs2)_bs2.onclick=shareResult;}
 $('btnAdvisor').onclick=advisor;
 
 if(!load())S=freshState();

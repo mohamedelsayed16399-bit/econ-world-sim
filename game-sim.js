@@ -1162,11 +1162,14 @@ function shareText(){
 }
 function renderShare(){
   const b=$('btnShare');if(!b)return;
-  b.onclick=()=>{
+  const b2=$('btnShare2');
+  const handler=()=>{
     const t=shareText();
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast('📤 نتيجتك اتنسخت — شاركها مع أصحابك'),()=>toast(t));}
     else{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('📤 نتيجتك اتنسخت — شاركها');}catch(e){toast(t);}ta.remove();}
   };
+  b.onclick=handler;
+  if(b2)b2.onclick=handler;
 }
 function renderDivCal(){
   const el=$('divCal');if(!el)return;
