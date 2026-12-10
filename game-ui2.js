@@ -739,7 +739,7 @@ if(!load())S=freshState();
 migrate();
 applyTheme();
 renderAll();refreshNewsUI();
-if(!S.tut){
+if(!S.tut&&!localStorage.getItem('ec_tut_done')){
   showModal('<h2>👋 أهلًا بك في "اقتصاد حي"</h2>'+
     '<div style="font-size:14px;line-height:1.9">🌍 عالم كامل يتحرك: أسهم وعملات وسلع وعقارات تتأثر بالأخبار لحظة بلحظة.<br>'+
     '📈 ابدأ بالتداول من صفحة <b>السوق</b> — شراء وبيع وشورت وأوامر محددة.<br>'+
@@ -747,7 +747,8 @@ if(!S.tut){
     '🏦 استخدم <b>البنك</b>: ودائع وقروض وسندات وعقارات بإيجار يومي.<br>'+
     '🎯 لك <b>هدف يومي</b> بمكافأة، وإنجازات تفتح مع تقدمك.<br>'+
     '⏩ تحكم في سرعة الزمن من الأعلى. اللعبة تُحفظ تلقائيًا.</div>'+
-    '<button class="bigBtn" style="width:100%;margin-top:14px" onclick="hideModal();S.tut=1;save()">يلا نبدأ 🚀</button>');
+    '<button class="bigBtn" style="width:100%;margin-top:14px" onclick="hideModal();S.tut=1;localStorage.setItem(\'ec_tut_done\',\'1\');save()">يلا نبدأ 🚀</button>'+
+    '<button style="width:100%;margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px;font-size:14px;font-family:inherit;cursor:pointer" onclick="hideModal();S.tut=1;localStorage.setItem(\'ec_tut_done\',\'1\');save()">تخطي ✕</button>');
 }
 setSpeed(1);
 if(/^#p-/.test(location.hash)){hideModal();S.tut=1;showPage(location.hash.slice(3));renderAll();}
