@@ -183,6 +183,7 @@ input[type="range"],input[type="checkbox"],input[type="radio"]{min-height:0;min-
     <button id="sp2">4x</button>
     <button id="sp3">16x</button>
     <button id="btnSkipDay" title="تخطي باقي اليوم">⏭ يوم</button>
+    <button id="btnShare" title="شارك اللعبة">📤</button>
   </div>
 </div>
 <div id="tickerWrap"><div id="ticker"></div></div>
@@ -692,6 +693,40 @@ input[type="range"],input[type="checkbox"],input[type="radio"]{min-height:0;min-
 <script src="game-test.js?v=90"></script>
 <script>
 if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('btnShare');
+  function wa(){
+    var txt = String.fromCodePoint(0x1F4C8) + ' اقتصاد حي — محاكي عالم الأسواق، جرّب تبني ثروتك في المتصفح: ';
+    location.href = 'https://wa.me/?text=' + encodeURIComponent(txt + location.origin + location.pathname);
+  }
+  function share(){
+    var url = location.origin + location.pathname;
+    var txt = String.fromCodePoint(0x1F4C8) + ' اقتصاد حي — محاكي عالم الأسواق، جرّب تبني ثروتك في المتصفح: ';
+    try { if (navigator.share) { navigator.share({ title: 'اقتصاد حي', text: txt, url: url }).catch(wa); return; } } catch (e) {}
+    wa();
+  }
+  if (btn) btn.addEventListener('click', share);
+
+  var t = document.getElementById('toasts');
+  function note(msg){
+    if (!t) return;
+    var d = document.createElement('div');
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;bottom:64px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid #666;border-radius:10px;padding:8px 14px;font-size:13px;z-index:99;max-width:88vw;text-align:center';
+    t.appendChild(d);
+    setTimeout(function(){ d.remove(); }, 2600);
+  }
+  window.addEventListener('offline', function(){
+    note(String.fromCodePoint(0x1F4F4) + ' مفيش نت — السوق شغال من الكاش');
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+  });
+  window.addEventListener('online', function(){
+    note(String.fromCodePoint(0x1F310) + ' رجع الاتصال');
+    try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {}
+  });
+})();
 </script>
 <!-- زر تثبيت التطبيق (PWA) -->
 <button id="pwa-install-btn" hidden>تثبيت التطبيق</button>
