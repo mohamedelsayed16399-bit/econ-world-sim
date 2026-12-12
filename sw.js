@@ -2,7 +2,7 @@
 // الإصلاح: النسخة القديمة كانت بتكاش روابط من غير ?v=90 بينما الصفحة بتطلب ?v=90،
 // فـ0 من 6 ملفات كانت بتتطابق من الكاش، والأوفلاين كان بيفشل تمامًا.
 // كمان كانت بترجّع index.html لأي طلب فاشل حتى لو الطلب ملف JS.
-const CACHE = 'econ-world-sim-v10';
+const CACHE = 'econ-world-sim-v11';
 const PREFIX = 'econ-world-sim-';
 const CORE = [
   './', './index.html', './manifest.json',
