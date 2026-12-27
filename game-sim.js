@@ -1218,7 +1218,7 @@ function renderQuiz(){
 function renderDuel(){
   const el=$('duelBody');if(!el)return;
   if(!S.duel){
-    el.innerHTML='<div style="font-size:12.5px;color:var(--dim);margin-bottom:6px">تحدَّ بوت المتداول المحترف ٥ أيام: ادفع ١٠٬٠٠٠ دخول، وصاحب أعلى عائد يكسب الجائزة ٢٠٬٠٠٠. انتصاراتك: 🏆 '+S.duelWins+'</div><div class="tradeRow"><button class="btnShort" id="btnDuel">ابدأ المبارزة (١٠٬٠٠٠)</button></div>';
+    el.innerHTML='<div style="font-size:12.5px;color:var(--dim);margin-bottom:6px">تحدَّ بوت المتداول المحترف ٥ أيام: ادفع ١٠٬٠٠٠ دخول، وصاحب أعلى عائد يكسب الجائزة ٢٠٬٠٠٠. انتصاراتك: 🏆 '+S.duelWins+'</div><div class="tradeRow"><button class="btnShort" id="btnDuel">⚔ مبارزة اختيارية ضد بوت (دخول ١٠٬٠٠٠)</button></div>';
     $('btnDuel').onclick=()=>{
       if(S.cash<10000)return toast('❌ كاش غير كافٍ');
       S.cash-=10000;S.duel={start:netWorth(),bot:1,day0:S.day};
